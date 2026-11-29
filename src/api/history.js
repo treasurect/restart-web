@@ -1,17 +1,17 @@
 import request from './request'
 
 export function getChinaHistory() {
-  return request.get('/api/file/history/china')
+  return request.get('/api/ext/history/china')
 }
 
 export function getEuropeHistory() {
-  return request.get('/api/file/history/europe')
+  return request.get('/api/ext/history/europe')
 }
 
 export function getUSAHistory() {
-  return request.get('/api/file/history/usa')
+  return request.get('/api/ext/history/usa')
 }
 
 export function getRussiaHistory() {
-  return request.get('/api/file/history/russia')
+  return request.get('/api/ext/history/russia')
 }

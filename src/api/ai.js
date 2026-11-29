@@ -188,3 +188,35 @@ export async function streamChat({
     }
   }
 }
+
+export async function streamAgentChat({
+  conversationId,
+  message,
+  modelId,
+  signal
+}) {
+  const body = {
+    conversationId,
+    message,
+    modelId
+  };
+
+  const response = await fetch(`${getStreamBaseUrl()}/api/agent/chat`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify(body),
+    signal
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || "AI 请求失败");
+  }
+
+  const result = await response.json();
+  if (result.code !== 200) {
+    throw new Error(result.msg || "AI 请求失败");
+  }
+
+  return result;
+}

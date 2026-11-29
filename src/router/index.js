@@ -9,6 +9,7 @@ import Album from "@/views/Album.vue";
 import Profile from "@/views/Profile.vue";
 import DataSource from "@/views/DataSource.vue";
 import AiChat from "@/views/AiChat.vue";
+import AiAgentChat from "@/views/AiAgentChat.vue";
 
 import EuropeHistory from "@/views/history/EuropeHistory.vue";
 import USAHistory from "@/views/history/USAHistory.vue";
@@ -27,7 +28,7 @@ const router = createRouter({
     {
       path: "/",
       component: HomeLayout,
-      redirect: "/ai-chat",
+      redirect: "/ai-agent-chat",
       children: [
         {
           path: "/home",
@@ -36,6 +37,10 @@ const router = createRouter({
         {
           path: "/ai-chat",
           component: AiChat
+        },
+        {
+          path: "/ai-agent-chat",
+          component: AiAgentChat
         },
         {
           path: "/data-source",
@@ -84,7 +89,7 @@ router.beforeEach((to) => {
   }
 
   if (to.path === "/login" && isLogin()) {
-    return "/ai-chat";
+    return "/ai-agent-chat";
   }
 });
 

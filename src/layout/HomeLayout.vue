@@ -10,15 +10,17 @@ const cachedViews = [
   // "HomePage",
   "DataSourcePage",
   "AiChatPage",
+  "AgentChatPage",
   "MomentsPage",
   "AlbumPage",
   "ProfilePage"
 ];
 
 const tabs = [
-  
+
   { name: "知识库", path: "/data-source" },
   { name: "AI助理", path: "/ai-chat" },
+  { name: "Agent事务", path: "/ai-agent-chat" },
   { name: "圈子", path: "/moments" },
   { name: "册集", path: "/album" },
   { name: "我的", path: "/profile" }

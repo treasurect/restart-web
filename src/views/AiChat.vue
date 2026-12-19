@@ -10,6 +10,7 @@ import {
   getLLMModels
 } from "@/api/ai";
 import { BASE_URL } from "@/api/request";
+import ChatTip from "@/components/ChatTip.vue";
 
 defineOptions({
   name: "AiChatPage"
@@ -21,6 +22,7 @@ const DEFAULT_MODEL_ID = "deepseek-flash";
 const messages = ref([]);
 const conversations = ref([]);
 const currentConversationId = ref(null);
+const conversationOpen = ref(false);
 
 const llmModels = ref([]);
 const selectedModelId = ref(DEFAULT_MODEL_ID);
@@ -40,6 +42,8 @@ const inputText = ref("");
 const attachments = ref([]);
 const fileInputRef = ref(null);
 const messageListRef = ref(null);
+const tipVisible = ref(true);
+const tipMessage = "# Java服务支持;\n支持会话沟通保留摘要和构建会话上下文;\n完整Agent功能请访问www.treasurect.site/xuper";
 
 const canSend = computed(() => {
   return !loading.value && (inputText.value.trim().length > 0 || attachments.value.length > 0);
@@ -268,6 +272,8 @@ async function loadMessagesByCid(conversationId) {
 }
 
 async function selectConversation(conversationId) {
+  conversationOpen.value = false;
+
   if (thinking.value) {
     stopGenerate();
   }
@@ -553,9 +559,23 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="ai-chat-page">
-    <aside class="conversation-panel">
+    <div
+      v-if="conversationOpen"
+      class="conversation-scrim"
+      @click="conversationOpen = false"
+    />
+
+    <aside class="conversation-panel" :class="{ open: conversationOpen }">
       <div class="panel-header">
         <span>会话</span>
+        <button
+          class="panel-close"
+          type="button"
+          aria-label="关闭会话列表"
+          @click="conversationOpen = false"
+        >
+          ×
+        </button>
         <button class="new-button" type="button" @click="newConversation">
           + 新建对话
         </button>
@@ -613,6 +633,20 @@ onBeforeUnmount(() => {
     </aside>
 
     <section class="chat-panel">
+      <button
+        class="conversation-toggle"
+        type="button"
+        @click="conversationOpen = true"
+      >
+        会话
+      </button>
+
+      <ChatTip
+        :visible="tipVisible"
+        :message="tipMessage"
+        @close="tipVisible = false"
+      />
+
       <div v-if="messages.length === 0 && !loading" class="chat-empty">
         <div class="empty-icon">✦</div>
         <h2>开始新的对话</h2>
@@ -770,7 +804,7 @@ onBeforeUnmount(() => {
 .ai-chat-page {
   display: flex;
   width: 100%;
-  height: calc(100vh - 64px - 48px);
+  height: calc(100dvh - var(--header-height, 64px) - 64px);
   min-height: 560px;
   overflow: hidden;
   background: #fff;
@@ -785,6 +819,12 @@ onBeforeUnmount(() => {
   flex-direction: column;
   background: #fafbfd;
   border-right: 1px solid #eef0f5;
+}
+
+.conversation-scrim,
+.panel-close,
+.conversation-toggle {
+  display: none;
 }
 
 .panel-header {
@@ -1232,15 +1272,82 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1023px) {
   .ai-chat-page {
-    height: calc(100vh - 60px - 24px);
-    min-height: 480px;
+    height: calc(100dvh - var(--header-height, 64px) - 40px);
+  }
+
+  .conversation-panel {
+    position: absolute;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(78vw, 300px);
+    box-shadow: 18px 0 48px rgb(31 42 78 / 18%);
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .conversation-panel.open {
+    transform: translateX(0);
+  }
+
+  .conversation-scrim {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: block;
+    background: rgb(15 20 35 / 38%);
+    backdrop-filter: blur(2px);
+  }
+
+  .panel-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    color: #7b8494;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 20px;
+  }
+
+  .conversation-toggle {
+    position: absolute;
+    z-index: 10;
+    top: 14px;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    color: #4776e6;
+    background: #f2f6ff;
+    border: 1px solid #e2ebfb;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  .chat-empty,
+  .message-list {
+    padding-top: 58px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ai-chat-page {
+    height: calc(100dvh - var(--header-height, 60px) - 32px);
+    min-height: 440px;
     border-radius: 12px;
   }
 
   .conversation-panel {
-    flex-basis: 220px;
+    width: min(82vw, 300px);
   }
 
   .message-bubble {
@@ -1250,6 +1357,16 @@ onBeforeUnmount(() => {
   .message-images img {
     width: 92px;
     height: 92px;
+  }
+
+  .message-list {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .composer {
+    padding-right: 12px;
+    padding-left: 12px;
   }
 }
 </style>

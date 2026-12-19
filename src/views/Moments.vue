@@ -75,22 +75,25 @@ onMounted(() => { loadMoments(curMenu.value) })
 
 <template>
   <div class="page">
-    <aside class="sidebar">
-      <nav
+    <nav class="filter-tabs">
+      <button
         v-for="menu in menuList"
         :key="menu.key"
-        class="menu-item"
-        :class="{active:curMenu === menu.key}"
-        @click="onMenuClick(menu)">
+        class="filter-tab"
+        :class="{ active: curMenu === menu.key }"
+        type="button"
+        @click="onMenuClick(menu)"
+      >
         <span class="menu-icon">{{ menu.icon }}</span>
         <span class="menu-name">{{ menu.name }}</span>
-      </nav>
-    </aside>
+      </button>
+    </nav>
+
     <main class="content">
       <div class="header">
-        <h1>{{menuList.find(item => item.key === curMenu.type)?.name}}</h1>
+        <h1>{{ menuList.find(item => item.key === curMenu.type)?.name }}</h1>
       </div>
-      <div v-if="loading">
+      <div v-if="loading" class="state">
         正在加载...
       </div>
       <div v-else-if="errorMsg" class="error">
@@ -105,247 +108,105 @@ onMounted(() => { loadMoments(curMenu.value) })
 </template>
 
 <style scoped>
-
-/* =========================
-   页面
-   ========================= */
-
 .page {
   width: 100%;
-  height: 100vh;
-
-  overflow: hidden;
-
-  background: #f5f5f5;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
-
-/* =========================
-   左侧
-   ========================= */
-
-.sidebar {
-
-  position: fixed;
-
-  left: 0;
-  top: 100px;
-  bottom: 0;
-
-  width: 220px;
-
-  background: #fff;
-
-  border-right: 1px solid #e5e5e5;
-
-  z-index: 100;
-}
-
-/* 菜单 */
-
-.menu {
-  padding: 15px 10px;
-}
-
-
-/* 菜单项 */
-
-.menu-item {
-
-  height: 50px;
-
+.filter-tabs {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
 
+.filter-tab {
+  display: flex;
   align-items: center;
-
-  padding: 0 15px;
-
-  margin-bottom: 5px;
-
-  border-radius: 8px;
-
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  color: #7a8396;
+  background: rgb(255 255 255 / 82%);
+  border: 1px solid rgb(22 28 51 / 8%);
+  border-radius: 999px;
   cursor: pointer;
-
-  color: #555;
-
-  transition: all 0.2s;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
-
-.menu-item:hover {
-
-  background: #f5f5f5;
-
+.filter-tab:hover {
+  color: #5b6cff;
+  background: rgb(91 108 255 / 8%);
 }
 
-
-/* 当前选中 */
-
-.menu-item.active {
-
-  background: #eaf3ff;
-
-  color: #1677ff;
-
-  font-weight: 600;
-
+.filter-tab.active {
+  color: #fff;
+  background: linear-gradient(135deg, #5b6cff, #8b5cf6);
+  border-color: transparent;
+  box-shadow: 0 8px 18px rgb(91 108 255 / 20%);
 }
-
-
-/* 图标 */
 
 .menu-icon {
-
-  width: 35px;
-
-  font-size: 18px;
-
+  font-size: 16px;
   text-align: center;
-
 }
-
-
-/* 名称 */
 
 .menu-name {
-
-  margin-left: 8px;
-
+  font-size: 14px;
 }
-
-
-/* =========================
-   右侧内容
-   ========================= */
 
 .content {
-
-  margin-left: 220px;
-
-  height: 100vh;
-
-  overflow-y: auto;
-
-  box-sizing: border-box;
-
-  padding: 20px 30px;
+  padding: 24px;
+  background: rgb(255 255 255 / 82%);
+  border: 1px solid rgb(22 28 51 / 8%);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgb(31 42 78 / 6%);
 }
-
-
-/* 顶部 */
 
 .header {
-
-  width: 640px;
-
-  margin: 0 auto 20px;
-
+  margin-bottom: 20px;
 }
-
 
 .header h1 {
-
   margin: 0;
-
+  color: #202433;
+  font-size: 24px;
 }
 
-
-/* =========================
-   加载
-   ========================= */
-
-.loading {
-
-  width: 640px;
-
+.state {
   margin: 50px auto;
-
   text-align: center;
-
   color: #999;
-
 }
-
-
-/* =========================
-   错误
-   ========================= */
 
 .error {
-
-  width: 640px;
-
   margin: 30px auto;
-
   color: red;
-
 }
-
-
-/* =========================
-   空数据
-   ========================= */
 
 .empty {
-
-  width: 640px;
-
   margin: 50px auto;
-
   text-align: center;
-
   color: #999;
-
 }
 
+@media (max-width: 767px) {
+  .filter-tabs {
+    gap: 8px;
+  }
 
-/* =========================
-   滚动条
-   ========================= */
-
-.content::-webkit-scrollbar {
-
-  width: 8px;
-
-}
-
-
-.content::-webkit-scrollbar-thumb {
-
-  background: #ccc;
-
-  border-radius: 4px;
-
-}
-
-
-.content::-webkit-scrollbar-track {
-
-  background: transparent;
-
-}
-
-
-/* =========================
-   移动端
-   ========================= */
-
-@media (max-width: 600px) {
-
-  .sidebar {
-
-    width: 180px;
-
+  .filter-tab {
+    min-height: 38px;
+    padding: 0 12px;
   }
 
   .content {
-
-    margin-left: 180px;
-
-    padding: 15px;
-
+    padding: 16px;
+    border-radius: 12px;
   }
-
 }
-
 </style>

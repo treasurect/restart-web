@@ -56,7 +56,7 @@ const categories = [
   {
     key: 'china',
     name: '中国历史',
-    path: '/home',
+    path: '/history/china',
   },
   {
     key: 'europe',
@@ -82,7 +82,7 @@ const categories = [
 const activeCategory = computed(() => {
   return categories.find(
     item => item.path === route.path
-  ) || "/home"
+  ) || categories[0]
 })
 
 // =========================
@@ -730,9 +730,11 @@ onUnmounted(() => {
 }
 
 .history-page {
-  min-height: 100vh;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
   color: #263247;
-  background: #f7f8fa;
+  background: transparent;
 }
 
 /* ==================== */
@@ -745,8 +747,8 @@ onUnmounted(() => {
 }
 
 .logo {
-  margin-bottom: 20px;
-  height: 200px;
+  margin-bottom: 16px;
+  height: 96px;
 }
 
 /* ==================== */
@@ -1172,10 +1174,10 @@ onUnmounted(() => {
 .footer {
   padding: 25px 15px;
   color: #9aa3b2;
-  background: #fff;
+  background: transparent;
   text-align: center;
   font-size: 12px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid rgb(22 28 51 / 8%);
 }
 
 /* ==================== */
@@ -1197,7 +1199,7 @@ onUnmounted(() => {
 @media (max-width: 768px) {
 
   .history-header {
-    padding-top: 30px;
+    padding-top: 0;
   }
 
   .logo {
